@@ -121,3 +121,6 @@ if ($failures -gt 0) {
     exit 1
 }
 Write-Host "All tests passed"
+
+# Failure cases leave $LASTEXITCODE non-zero, which CI would report as a failed step.
+exit 0
