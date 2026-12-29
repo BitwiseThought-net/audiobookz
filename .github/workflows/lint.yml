@@ -1,0 +1,55 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Run ShellCheck
+        run: shellcheck extract_file_info.sh docker-entrypoint.sh run.sh
+
+  hadolint:
+    name: Hadolint (Dockerfile)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: Dockerfile
+          failure-threshold: warning
+          # DL3008: pinning apt package versions is impractical for a rolling Ubuntu base
+          ignore: DL3008
+
+  compose:
+    name: Compose config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Validate docker-compose.yml with the example .env
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+
+      - name: Compose must refuse to start without required settings
+        run: |
+          rm -f .env
+          if docker compose config --quiet 2>/dev/null; then
+            echo "::error::docker compose accepted a missing .env; required-variable checks are broken"
+            exit 1
+          fi

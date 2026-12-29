@@ -60,6 +60,9 @@ ROOT_PATH="$(cd "$ROOT_PATH" && pwd)"
 get_disc_number() {
     local name="$1"
 
+    # Runs in a subshell, so this does not affect the rest of the script.
+    shopt -s nocasematch
+
     if [[ "$name" =~ ^(disc|disk|d)[[:space:]_.-]*([0-9]+)$ ]]; then
         echo "${BASH_REMATCH[2]}"
         return 0

@@ -1,0 +1,38 @@
+name: Docker Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly: catches upstream package changes
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build image and smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: |
+          cp .env.example .env
+          docker compose build
+
+      - name: Run the container on a sample book
+        run: |
+          export folder="$RUNNER_TEMP/My Book"
+          mkdir -p "$folder/disc 1"
+          docker compose run --rm -T --entrypoint ffmpeg audiobookz \
+            -v error -f lavfi -i sine=duration=2 "/data/disc 1/01.wav"
+          PUID="$(id -u)" PGID="$(id -g)" ./run.sh
+          jq -e '.discs[0].tracks[0].duration_sec == 2' "$folder/book.json"
+          test -O "$folder/book.json"
