@@ -1,0 +1,1 @@
+Ripping your own audiobooks CDs to digital is a pain, because many physical audiobooks don't have MusicBrainz or CDDB entries, meaning tools like MusicBrainz or fre:ac can't identify them. This tool aims to help with submitting that data... or at least as much of it as it can.
