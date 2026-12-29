@@ -42,7 +42,7 @@ Docker is the only thing you need to install: FFmpeg and jq are inside the conta
 ### Requirements
 
 - Docker with the Compose plugin (`docker compose version` should work)
-- A bash shell to run `run.sh` (on Windows use WSL or Git Bash, or run the `docker compose` commands below directly)
+- Bash (for `run.sh`) or PowerShell (for `run.ps1`)
 
 ### Setup
 
@@ -72,9 +72,9 @@ After that:
 bash run.sh
 ```
 
-Without bash, the same thing is `docker compose build`, then `docker compose run --rm audiobookz`.
+In PowerShell, use `.\run.ps1 -Build` the first time and `.\run.ps1` after that. If Windows blocks the script, run it with `powershell -ExecutionPolicy Bypass -File .\run.ps1`.
 
-To use a different folder for one run: `folder="/path/to/another book" bash run.sh`
+To use a different folder for one run in Bash: `folder="/path/to/another book" bash run.sh`. In PowerShell, set `$env:folder` before running; it overrides `.env` until you close the window or remove it with `Remove-Item Env:folder`.
 
 In the JSON, `root_directory` is `/data`.
 
