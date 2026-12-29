@@ -1,0 +1,123 @@
+# Tests for extract_file_info.ps1. Requires ffmpeg (with ffprobe).
+# Run with: pwsh -NoProfile -File tests/extract_file_info.tests.ps1
+$ErrorActionPreference = "Stop"
+$env:NO_COLOR = "1"
+
+$script = Join-Path $PSScriptRoot ".." "extract_file_info.ps1"
+$shell = (Get-Process -Id $PID).Path
+$temp = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())
+$failures = 0
+
+function Invoke-Script {
+    $text = & $shell -NoProfile -NonInteractive -File $script @args 2>&1 | Out-String
+    [PSCustomObject]@{ Code = $LASTEXITCODE; Text = $text }
+}
+
+function New-Track($Book, $Disc, $Name, $Seconds = 1) {
+    $dir = Join-Path $Book $Disc
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    & ffmpeg -v error -f lavfi -i "sine=duration=$Seconds" (Join-Path $dir $Name)
+    if ($LASTEXITCODE -ne 0) { throw "ffmpeg failed" }
+}
+
+function Assert($Condition, $Message) {
+    if (-not $Condition) { throw $Message }
+}
+
+function Test($Name, [scriptblock]$Body) {
+    $book = Join-Path $temp ([IO.Path]::GetRandomFileName()) "My Book"
+    New-Item -ItemType Directory -Force $book | Out-Null
+    try {
+        & $Body $book
+        Write-Host "PASS  $Name"
+    } catch {
+        Write-Host "FAIL  $Name : $_"
+        $script:failures++
+    }
+}
+
+try {
+    Test "-RootPath prints JSON to stdout" {
+        param($book)
+        New-Track $book "Disc 1" "01.wav" 2
+        $r = Invoke-Script -RootPath $book
+        Assert ($r.Code -eq 0) $r.Text
+        $json = $r.Text | ConvertFrom-Json
+        Assert ($json.schema_version -eq 1) "wrong schema_version"
+        Assert ($json.discs[0].directory -eq "Disc 1") "wrong directory"
+        Assert ($json.discs[0].track_count -eq 1) "wrong track_count"
+        Assert ($json.discs[0].tracks[0].duration_sec -eq 2) "wrong duration"
+    }
+
+    Test "-OutputPath writes a file, with parameters in either order" {
+        param($book)
+        New-Track $book "disc 1" "01.wav"
+        $out = Join-Path $book "out.json"
+        $r = Invoke-Script -OutputPath $out -RootPath $book
+        Assert ($r.Code -eq 0) $r.Text
+        $json = Get-Content -Raw $out | ConvertFrom-Json
+        Assert (@($json.discs).Count -eq 1) "expected one disc"
+    }
+
+    Test "discs sort by number and tracks by filename" {
+        param($book)
+        New-Track $book "d10" "01.wav"
+        New-Track $book "cd 2" "b.wav"
+        New-Track $book "cd 2" "a.wav"
+        New-Track $book "disk_1" "01.wav"
+        New-Item -ItemType Directory (Join-Path $book "extras") | Out-Null
+        $r = Invoke-Script -RootPath $book
+        Assert ($r.Code -eq 0) $r.Text
+        $json = $r.Text | ConvertFrom-Json
+        Assert (($json.discs.disc_number -join ",") -eq "1,2,10") "wrong disc order"
+        Assert (($json.discs[1].tracks.filename -join ",") -eq "a.wav,b.wav") "wrong track order"
+        Assert (($json.discs[1].tracks.track_number -join ",") -eq "1,2") "wrong track numbers"
+    }
+
+    Test "a file that is not audio has a null duration" {
+        param($book)
+        $dir = Join-Path $book "disc 1"
+        New-Item -ItemType Directory $dir | Out-Null
+        [IO.File]::WriteAllBytes((Join-Path $dir "junk.bin"), [byte[]]::new(64))
+        $r = Invoke-Script -RootPath $book
+        Assert ($r.Code -eq 0) $r.Text
+        $json = $r.Text | ConvertFrom-Json
+        Assert ($null -eq $json.discs[0].tracks[0].duration_sec) "expected null"
+    }
+
+    Test "positional arguments are rejected" {
+        param($book)
+        $r = Invoke-Script $book
+        Assert ($r.Code -ne 0) "expected failure"
+        Assert ($r.Text -match "positional") $r.Text
+    }
+
+    Test "-RootPath is required" {
+        param($book)
+        $r = Invoke-Script -OutputPath (Join-Path $book "out.json")
+        Assert ($r.Code -ne 0) "expected failure"
+        Assert ($r.Text -match "RootPath") $r.Text
+    }
+
+    Test "a root path that does not exist fails" {
+        param($book)
+        $r = Invoke-Script -RootPath (Join-Path $book "missing")
+        Assert ($r.Code -ne 0) "expected failure"
+        Assert ($r.Text -match "not a") $r.Text
+    }
+
+    Test "a root with no disc folders fails" {
+        param($book)
+        $r = Invoke-Script -RootPath $book
+        Assert ($r.Code -ne 0) "expected failure"
+        Assert ($r.Text -match "No disc") $r.Text
+    }
+} finally {
+    Remove-Item -Recurse -Force $temp -ErrorAction SilentlyContinue
+}
+
+if ($failures -gt 0) {
+    Write-Host "$failures test(s) failed"
+    exit 1
+}
+Write-Host "All tests passed"

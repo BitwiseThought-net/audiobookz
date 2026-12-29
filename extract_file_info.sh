@@ -1,12 +1,42 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_PATH="${1:-}"
-OUTPUT_PATH="${2:-}"
+ROOT_PATH=""
+OUTPUT_PATH=""
+
+usage() {
+    echo "Usage: $0 --root-path <audiobook-directory> [--output-path <output.json>]"
+}
+
+die_usage() {
+    echo "$1" >&2
+    usage >&2
+    exit 2
+}
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --root-path|--output-path)
+            [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || die_usage "Missing value for $1"
+            if [[ "$1" == "--root-path" ]]; then
+                ROOT_PATH="$2"
+            else
+                OUTPUT_PATH="$2"
+            fi
+            shift 2
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            die_usage "Unknown argument: $1"
+            ;;
+    esac
+done
 
 if [[ -z "$ROOT_PATH" ]]; then
-    echo "Usage: $0 <audiobook-directory> [output.json]" >&2
-    exit 2
+    die_usage "Missing required parameter: --root-path"
 fi
 
 if [[ ! -d "$ROOT_PATH" ]]; then
