@@ -1,0 +1,4 @@
+# Keep the build context to what the image needs
+*
+!extract_file_info.sh
+!docker-entrypoint.sh

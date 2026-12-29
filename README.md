@@ -35,6 +35,51 @@ My Book/
 - Every file in a disc folder counts as a track, so remove cover art, logs and cue sheets first.
 - Tracks are numbered in filename order, so zero-pad the numbers (`01`, `02`, … `10`).
 
+## Docker (recommended)
+
+Docker is the only thing you need to install: FFmpeg and jq are inside the container.
+
+### Requirements
+
+- Docker with the Compose plugin (`docker compose version` should work)
+- A bash shell to run `run.sh` (on Windows use WSL or Git Bash, or run the `docker compose` commands below directly)
+
+### Setup
+
+Copy `.env.example` to `.env`, then edit `.env`:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `folder` | Yes | Absolute path to the book's folder. The JSON is written back here |
+| `output_file` | No | Name of the JSON file (default `book.json`), replacing any file of that name |
+| `PUID` / `PGID` | No | Your user and group IDs (`id -u`, `id -g`), so the JSON file is owned by you instead of root |
+
+### Running
+
+The first time, and after updating the project, build the image and run it:
+
+```bash
+bash run.sh --build
+```
+
+After that:
+
+```bash
+bash run.sh
+```
+
+Without bash, the same thing is `docker compose build`, then `docker compose run --rm audiobookz`.
+
+To use a different folder for one run: `folder="/path/to/another book" bash run.sh`
+
+The container runs the Bash script, so disc folder names must be lowercase. In the JSON, `root_directory` is `/data`.
+
+The sections below run the scripts directly, without Docker.
+
 ## Bash (Linux and macOS)
 
 Requires Bash 4 or later, [FFmpeg](https://ffmpeg.org/) (for `ffprobe`) and [jq](https://jqlang.org/). The Bash that ships with macOS is too old.
@@ -100,3 +145,5 @@ Durations are in seconds. A file whose duration can't be read has `"duration_sec
 bats tests/extract_file_info.bats                        # needs bats, ffmpeg and jq
 pwsh -NoProfile -File tests/extract_file_info.tests.ps1  # needs ffmpeg
 ```
+
+CI also runs ShellCheck, Hadolint and `docker compose config` validation (the **Lint** workflow), and builds the image and runs it on a sample book (the **Docker Build** workflow). Dependabot proposes weekly updates for the GitHub Actions and the Docker base image.
