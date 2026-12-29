@@ -27,12 +27,12 @@ jobs:
           cp .env.example .env
           docker compose build
 
-      - name: Run the container on a sample book
+      - name: Run the container on a sample audiobook
         run: |
-          export folder="$RUNNER_TEMP/My Book"
+          export folder="$RUNNER_TEMP/My Audiobook"
           mkdir -p "$folder/disc 1"
           docker compose run --rm -T --entrypoint ffmpeg audiobookz \
             -v error -f lavfi -i sine=duration=2 "/data/disc 1/01.wav"
           PUID="$(id -u)" PGID="$(id -g)" ./run.sh
-          jq -e '.discs[0].tracks[0].duration_sec == 2' "$folder/book.json"
-          test -O "$folder/book.json"
+          jq -e '.discs[0].tracks[0].duration_sec == 2' "$folder/audiobook.json"
+          test -O "$folder/audiobook.json"

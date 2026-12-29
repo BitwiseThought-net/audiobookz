@@ -7,11 +7,11 @@ services:
       context: .
     image: audiobookz:latest
     environment:
-      output_file: ${output_file:-book.json}
+      output_file: ${output_file:-audiobook.json}
       PUID: ${PUID:-}
       PGID: ${PGID:-}
     volumes:
-      # The book's folder; the JSON is written back here
+      # The audiobook's folder; the JSON is written back here
       - ${folder:?set folder in .env}:/data
     # The script only reads local files.
     network_mode: none
