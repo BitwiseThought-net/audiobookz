@@ -18,10 +18,10 @@ The `extract_file_info` scripts read a folder of ripped discs and produce JSON l
 
 ## Folder layout
 
-Put each disc in its own folder directly under the book's folder:
+Put each disc in its own folder directly under the audiobook's folder:
 
 ```
-My Book/
+My Audiobook/
 ├── disc 1/
 │   ├── 01.flac
 │   └── 02.flac
@@ -54,8 +54,8 @@ cp .env.example .env
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `folder` | Yes | Absolute path to the book's folder. The JSON is written back here |
-| `output_file` | No | Name of the JSON file (default `book.json`), replacing any file of that name |
+| `folder` | Yes | Absolute path to the audiobook's folder. The JSON is written back here |
+| `output_file` | No | Name of the JSON file (default `audiobook.json`), replacing any file of that name |
 | `PUID` / `PGID` | No | Your user and group IDs (`id -u`, `id -g`), so the JSON file is owned by you instead of root |
 
 ### Running
@@ -74,7 +74,7 @@ bash run.sh
 
 In PowerShell, use `.\run.ps1 -Build` the first time and `.\run.ps1` after that. If Windows blocks the script, run it with `powershell -ExecutionPolicy Bypass -File .\run.ps1`.
 
-To use a different folder for one run in Bash: `folder="/path/to/another book" bash run.sh`. In PowerShell, set `$env:folder` before running; it overrides `.env` until you close the window or remove it with `Remove-Item Env:folder`.
+To use a different folder for one run in Bash: `folder="/path/to/another audiobook" bash run.sh`. In PowerShell, set `$env:folder` before running; it overrides `.env` until you close the window or remove it with `Remove-Item Env:folder`.
 
 In the JSON, `root_directory` is `/data`.
 
@@ -85,13 +85,13 @@ The sections below run the scripts directly, without Docker.
 Requires Bash 4 or later, [FFmpeg](https://ffmpeg.org/) (for `ffprobe`) and [jq](https://jqlang.org/). The Bash that ships with macOS is too old.
 
 ```bash
-bash extract_file_info.sh --root-path "/path/to/My Book"
-bash extract_file_info.sh --root-path "/path/to/My Book" --output-path book.json
+bash extract_file_info.sh --root-path "/path/to/My Audiobook"
+bash extract_file_info.sh --root-path "/path/to/My Audiobook" --output-path audiobook.json
 ```
 
 | Parameter | Required | Description |
 | --- | --- | --- |
-| `--root-path <dir>` | Yes | The book's folder |
+| `--root-path <dir>` | Yes | The audiobook's folder |
 | `--output-path <file>` | No | Write the JSON to this file instead of the screen |
 | `-h`, `--help` | No | Show usage |
 
@@ -100,13 +100,13 @@ bash extract_file_info.sh --root-path "/path/to/My Book" --output-path book.json
 Requires PowerShell 7 (`pwsh`) and FFmpeg (for `ffprobe`).
 
 ```powershell
-.\extract_file_info.ps1 -RootPath "C:\Audiobooks\My Book"
-.\extract_file_info.ps1 -RootPath "C:\Audiobooks\My Book" -OutputPath book.json
+.\extract_file_info.ps1 -RootPath "C:\Audiobooks\My Audiobook"
+.\extract_file_info.ps1 -RootPath "C:\Audiobooks\My Audiobook" -OutputPath audiobook.json
 ```
 
 | Parameter | Required | Description |
 | --- | --- | --- |
-| `-RootPath <dir>` | Yes | The book's folder |
+| `-RootPath <dir>` | Yes | The audiobook's folder |
 | `-OutputPath <file>` | No | Write the JSON to this file instead of the screen |
 
 ## Output
@@ -115,7 +115,7 @@ Requires PowerShell 7 (`pwsh`) and FFmpeg (for `ffprobe`).
 {
   "schema_version": 1,
   "source": "filesystem_and_audio_duration",
-  "root_directory": "/path/to/My Book",
+  "root_directory": "/path/to/My Audiobook",
   "metadata_authority": {
     "track_order": "alphabetical_filename_order_within_disc",
     "track_count": "number_of_files_in_disc_directory",
@@ -146,4 +146,4 @@ bats tests/extract_file_info.bats                        # needs bats, ffmpeg an
 pwsh -NoProfile -File tests/extract_file_info.tests.ps1  # needs ffmpeg
 ```
 
-CI also runs ShellCheck, Hadolint and `docker compose config` validation (the **Lint** workflow), and builds the image and runs it on a sample book (the **Docker Build** workflow). Dependabot proposes weekly updates for the GitHub Actions and the Docker base image.
+CI also runs ShellCheck, Hadolint and `docker compose config` validation (the **Lint** workflow), and builds the image and runs it on a sample audiobook (the **Docker Build** workflow). Dependabot proposes weekly updates for the GitHub Actions and the Docker base image.
