@@ -1,5 +1,6 @@
+[CmdletBinding(PositionalBinding = $false)]
 param(
-    [Parameter(Mandatory = $true, Position = 0)]
+    [Parameter(Mandatory = $true)]
     [string]$RootPath,
 
     [Parameter(Mandatory = $false)]
