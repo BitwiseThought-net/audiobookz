@@ -56,7 +56,6 @@ make_track() {
 }
 
 @test "capitalised disc folders are recognised" {
-    skip "known bug: folder matching in the Bash script is case-sensitive"
     make_track "Disc 1" "01.wav"
     run_script --root-path "$BOOK"
     [ "$status" -eq 0 ]

@@ -31,7 +31,7 @@ My Book/
 ```
 
 - Disc folders are named `disc`, `disk`, `d` or `cd` followed by a number, optionally separated by spaces, `.`, `_` or `-` (`disc 1`, `disk_2`, `d3`, `cd-04`). Other folders are ignored.
-- **The Bash script only recognises lowercase names.** `Disc 1` works with the PowerShell script but not with the Bash one.
+- Names are not case-sensitive.
 - Every file in a disc folder counts as a track, so remove cover art, logs and cue sheets first.
 - Tracks are numbered in filename order, so zero-pad the numbers (`01`, `02`, … `10`).
 
@@ -76,7 +76,7 @@ Without bash, the same thing is `docker compose build`, then `docker compose run
 
 To use a different folder for one run: `folder="/path/to/another book" bash run.sh`
 
-The container runs the Bash script, so disc folder names must be lowercase. In the JSON, `root_directory` is `/data`.
+In the JSON, `root_directory` is `/data`.
 
 The sections below run the scripts directly, without Docker.
 
