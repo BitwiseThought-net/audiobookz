@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   bash:
-    runs-on: ubuntu-latest
+    # Pinned: the kcov build below is known to work on this release.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check out repository
@@ -25,12 +26,12 @@ jobs:
             cmake g++ pkg-config binutils-dev libcurl4-openssl-dev libdw-dev libiberty-dev libssl-dev zlib1g-dev
 
       # kcov (Bash coverage) is not packaged for Ubuntu, so build a pinned release.
+      # Its build reads the version from the tag, so clone by tag and verify the commit.
       - name: Build kcov
         run: |
-          git init -q "$RUNNER_TEMP/kcov"
+          git clone -q --depth 1 --branch v43 https://github.com/SimonKagstrom/kcov "$RUNNER_TEMP/kcov"
           cd "$RUNNER_TEMP/kcov"
-          git fetch -q --depth 1 https://github.com/SimonKagstrom/kcov a39874f938ce13f7a65f253120d1ec946b349ffe # v43
-          git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = a39874f938ce13f7a65f253120d1ec946b349ffe
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build -j"$(nproc)"
 
