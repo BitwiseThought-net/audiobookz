@@ -1,5 +1,17 @@
 # audiobookz
 
+[![Last commit](https://img.shields.io/github/last-commit/BitwiseThought-net/audiobookz)](https://github.com/BitwiseThought-net/audiobookz/commits/main)
+<br>
+[![Secret scan](https://github.com/BitwiseThought-net/audiobookz/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/BitwiseThought-net/audiobookz/actions/workflows/secret-scan.yml)
+[![Tests](https://github.com/BitwiseThought-net/audiobookz/actions/workflows/tests.yml/badge.svg)](https://github.com/BitwiseThought-net/audiobookz/actions/workflows/tests.yml)
+[![Coverage](https://raw.githubusercontent.com/BitwiseThought-net/audiobookz/main/badges/coverage-badge.svg)](https://github.com/BitwiseThought-net/audiobookz/actions/workflows/tests.yml)
+[![Tests Passing](https://raw.githubusercontent.com/BitwiseThought-net/audiobookz/main/badges/tests-badge.svg)](https://github.com/BitwiseThought-net/audiobookz/actions/workflows/tests.yml)
+<br>
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![Sponsor on Ko-fi](https://img.shields.io/badge/sponsor-Ko--fi-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/bitwisethought)
+[![Buy Me a Coffee](https://img.shields.io/badge/sponsor-Buy%20Me%20a%20Coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/bitwisethought)
+[![thanks.dev](https://img.shields.io/badge/sponsor-thanks.dev-black)](https://thanks.dev/u/gh/djdole)
+
 Ripping your own audiobook CDs is a pain, because many physical audiobooks don't have MusicBrainz or CDDB entries, so tools like MusicBrainz or fre:ac can't identify them. This tool aims to help with submitting that data, or at least as much of it as it can.
 
 The `extract_file_info` scripts read a folder of ripped discs and produce JSON listing each disc's tracks and their durations.

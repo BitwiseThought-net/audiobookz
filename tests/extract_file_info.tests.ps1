@@ -1,5 +1,6 @@
 # Tests for extract_file_info.ps1. Requires ffmpeg (with ffprobe).
 # Run with: pwsh -NoProfile -File tests/extract_file_info.tests.ps1
+# Optional: PS_COVERAGE_OUT records line coverage, PS_JUNIT_OUT writes a JUnit report.
 $ErrorActionPreference = "Stop"
 $env:NO_COLOR = "1"
 
@@ -7,6 +8,8 @@ $script = Join-Path $PSScriptRoot ".." "extract_file_info.ps1"
 $shell = (Get-Process -Id $PID).Path
 $temp = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())
 $failures = 0
+$cases = @()
+if ($env:PS_COVERAGE_OUT) { $script = Join-Path $PSScriptRoot "trace.ps1" }
 
 function Invoke-Script {
     $text = & $shell -NoProfile -NonInteractive -File $script @args 2>&1 | Out-String
@@ -30,7 +33,9 @@ function Test($Name, [scriptblock]$Body) {
     try {
         & $Body $book
         Write-Host "PASS  $Name"
+        $script:cases += "<testcase name=`"$([Security.SecurityElement]::Escape($Name))`" />"
     } catch {
+        $script:cases += "<testcase name=`"$([Security.SecurityElement]::Escape($Name))`"><failure /></testcase>"
         Write-Host "FAIL  $Name : $_"
         $script:failures++
     }
@@ -114,6 +119,11 @@ try {
     }
 } finally {
     Remove-Item -Recurse -Force $temp -ErrorAction SilentlyContinue
+}
+
+if ($env:PS_JUNIT_OUT) {
+    "<testsuites><testsuite name=`"powershell`" tests=`"$($cases.Count)`" failures=`"$failures`" errors=`"0`" skipped=`"0`" time=`"0`">$($cases -join '')</testsuite></testsuites>" |
+        Set-Content -LiteralPath $env:PS_JUNIT_OUT
 }
 
 if ($failures -gt 0) {
