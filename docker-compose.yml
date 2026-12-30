@@ -23,5 +23,9 @@ services:
     pull_policy: never
     profiles: [tools]
     entrypoint: ["bash", "/app/musicbrainz_seed.sh"]
+    environment:
+      # Inside the container the audiobook's folder is /data
+      folder: /data
+      output_file: ${output_file:-audiobook.json}
     volumes:
       - ${folder:?set folder in .env}:/data

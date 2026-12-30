@@ -4,8 +4,9 @@
 set -euo pipefail
 
 usage() {
-    echo "Usage: $0 --json-path <file.json> (--isbn <isbn> | --title <title> --author <name>)"
+    echo "Usage: $0 [--json-path <file.json>] (--isbn <isbn> | --title <title> --author <name>)"
     echo "       [--narrator <name>] [--language <ISO 639-3>] [--output-path <file.html>]"
+    echo "--json-path defaults to the file named by folder and output_file in .env."
     echo "--isbn looks up details on Open Library. --title, --author and --narrator override it."
 }
 
@@ -35,7 +36,41 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-[[ -n "$json_path" ]] || die_usage "Missing required parameter: --json-path"
+# The value of a setting: from the environment if set, else from .env, as Compose does.
+setting() {
+    local name="$1" line value=""
+    if [[ -n "${!name:-}" ]]; then
+        printf '%s' "${!name}"
+        return
+    fi
+    local env_file
+    env_file="$(dirname -- "${BASH_SOURCE[0]}")/.env"
+    [[ -f "$env_file" ]] || return 0
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        line="${line%$'\r'}"
+        [[ "$line" =~ ^[[:space:]]*${name}[[:space:]]*=[[:space:]]*(.*)$ ]] || continue
+        value="${BASH_REMATCH[1]}"
+        if [[ "$value" =~ ^\"([^\"]*)\" || "$value" =~ ^\'([^\']*)\' ]]; then
+            value="${BASH_REMATCH[1]}"
+        else
+            value="${value%%[[:space:]]#*}"
+            value="${value%"${value##*[![:space:]]}"}"
+        fi
+    done < "$env_file"
+    printf '%s' "$value"
+}
+
+if [[ -z "$json_path" ]]; then
+    folder_setting="$(setting folder)"
+    [[ -n "$folder_setting" ]] || die_usage "Pass --json-path, or set folder in .env"
+    file_setting="$(setting output_file)"
+    # A relative folder is relative to the project, where .env is.
+    if [[ "$folder_setting" != /* && ! "$folder_setting" =~ ^([A-Za-z]:|\\) ]]; then
+        folder_setting="$(dirname -- "${BASH_SOURCE[0]}")/$folder_setting"
+    fi
+    json_path="${folder_setting%/}/${file_setting:-audiobook.json}"
+    echo "JSON:     $json_path"
+fi
 if [[ -n "$isbn" ]]; then
     isbn="${isbn//[- ]/}"
     isbn="${isbn^^}"
