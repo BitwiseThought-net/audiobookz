@@ -135,3 +135,43 @@ lookup() {
              <(cd "$ROOT" && pwsh -NoProfile -File "$name.ps1" --help | grep -oE -- '--[a-z-]+' | sort -u)
     done
 }
+
+# Copies the scripts beside a test .env, so a real one is never read.
+use_env_file() {
+    PROJECT="$BATS_TEST_TMPDIR/project"
+    mkdir -p "$PROJECT" "$BATS_TEST_TMPDIR/My Audiobook"
+    cp "$ROOT"/musicbrainz_seed.{sh,ps1} "$PROJECT"
+    cp "$JSON" "$BATS_TEST_TMPDIR/My Audiobook/named.json"
+    printf 'folder=%s\r\noutput_file="named.json"\r\n' "$BATS_TEST_TMPDIR/My Audiobook" > "$PROJECT/.env"
+    unset folder output_file
+    FROM_ENV="$BATS_TEST_TMPDIR/My Audiobook/named.musicbrainz.html"
+}
+
+@test ".env supplies the JSON file" {
+    use_env_file
+    run bash "$PROJECT/musicbrainz_seed.sh" --title T --author A
+    [ "$status" -eq 0 ]
+    [ -f "$FROM_ENV" ]
+}
+
+@test "--json-path overrides .env" {
+    use_env_file
+    run bash "$PROJECT/musicbrainz_seed.sh" --json-path "$JSON" --title T --author A
+    [ "$status" -eq 0 ]
+    [ -f "$OUT" ]
+    [ ! -e "$FROM_ENV" ]
+}
+
+@test "without .env, --json-path is required" {
+    use_env_file
+    rm "$PROJECT/.env"
+    run bash "$PROJECT/musicbrainz_seed.sh" --title T --author A
+    [ "$status" -eq 2 ]
+}
+
+@test "the PowerShell script reads .env the same way" {
+    command -v pwsh >/dev/null || skip "pwsh is not installed"
+    use_env_file
+    pwsh -NoProfile -File "$PROJECT/musicbrainz_seed.ps1" --title T --author A
+    [ -f "$FROM_ENV" ]
+}

@@ -2,8 +2,9 @@
 # MusicBrainz "Add release" form.
 # Arguments are parsed by hand so they match musicbrainz_seed.sh exactly.
 function Show-Usage {
-    Write-Host "Usage: .\musicbrainz_seed.ps1 --json-path <file.json> (--isbn <isbn> | --title <title> --author <name>)"
+    Write-Host "Usage: .\musicbrainz_seed.ps1 [--json-path <file.json>] (--isbn <isbn> | --title <title> --author <name>)"
     Write-Host "       [--narrator <name>] [--language <ISO 639-3>] [--output-path <file.html>]"
+    Write-Host "--json-path defaults to the file named by folder and output_file in .env."
     Write-Host "--isbn looks up details on Open Library. --title, --author and --narrator override it."
 }
 
@@ -41,7 +42,39 @@ $Author = $options["--author"]
 $Narrator = $options["--narrator"]
 $Language = if ($options["--language"]) { $options["--language"] } else { "eng" }
 $OutputPath = $options["--output-path"]
-if (-not $JsonPath) { Stop-Usage "Missing required parameter: --json-path" }
+# The value of a setting: from the environment if set, else from .env, as Compose does.
+function Get-Setting($Name) {
+    $value = [Environment]::GetEnvironmentVariable($Name)
+    if ($value) { return $value }
+    $envFile = Join-Path $PSScriptRoot ".env"
+    if (-not (Test-Path -LiteralPath $envFile)) { return "" }
+    foreach ($line in Get-Content -LiteralPath $envFile -Encoding UTF8) {
+        if ($line -cmatch "^\s*$Name\s*=\s*(.*)$") {
+            $value = $Matches[1]
+            if ($value -match '^"([^"]*)"' -or $value -match "^'([^']*)'") {
+                $value = $Matches[1]
+            } else {
+                $value = ($value -replace '\s#.*$', '').TrimEnd()
+            }
+        }
+    }
+    return $value
+}
+
+if (-not $JsonPath) {
+    $folder = Get-Setting "folder"
+    if (-not $folder) { Stop-Usage "Pass --json-path, or set folder in .env" }
+    $file = Get-Setting "output_file"
+    if (-not $file) { $file = "audiobook.json" }
+    # A relative folder is relative to the project, where .env is.
+    if (-not [IO.Path]::IsPathRooted($folder)) { $folder = Join-Path $PSScriptRoot $folder }
+    $JsonPath = Join-Path $folder $file
+    Write-Host "JSON:     $JsonPath"
+}
+if (-not (Test-Path -LiteralPath $JsonPath -PathType Leaf)) {
+    [Console]::Error.WriteLine("JSON file not found: $JsonPath")
+    exit 1
+}
 
 $ErrorActionPreference = "Stop"
 

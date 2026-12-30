@@ -124,29 +124,35 @@ Give it an ISBN, and it looks up the title, author and narrator on [Open Library
 
 ### With Docker
 
-Build the image first (see above). The paths are inside the container, where your audiobook's folder is `/data`:
+Build the image first (see above). The JSON file is found using your `.env` settings:
 
 ```
-docker compose run --rm seed --json-path /data/audiobook.json --isbn 9780000000000
+docker compose run --rm seed --isbn 9780000000000
 ```
+
+If you pass `--json-path` here, use the path inside the container, where your audiobook's folder is `/data`.
 
 On Linux, the HTML file is owned by root.
 
 ### Without Docker
 
+If `.env` sets `folder`, the scripts find the JSON file there, named by `output_file`, so you can leave out `--json-path`. Variables set in your shell override `.env`.
+
 ```bash
+bash musicbrainz_seed.sh --isbn 9780000000000
 bash musicbrainz_seed.sh --json-path audiobook.json --isbn 9780000000000
 bash musicbrainz_seed.sh --json-path audiobook.json --title "Book Title" --author "Author Name" --narrator "Narrator Name"
 ```
 
 ```powershell
+.\musicbrainz_seed.ps1 --isbn 9780000000000
 .\musicbrainz_seed.ps1 --json-path audiobook.json --isbn 9780000000000
 .\musicbrainz_seed.ps1 --json-path audiobook.json --title "Book Title" --author "Author Name" --narrator "Narrator Name"
 ```
 
 | Argument | Required | Description |
 | --- | --- | --- |
-| `--json-path <file>` | Yes | The JSON file from step 1 |
+| `--json-path <file>` | Without `.env` | The JSON file from step 1; overrides `.env` |
 | `--isbn <isbn>` | No | ISBN-10 or ISBN-13 to look up |
 | `--title <title>` | Without `--isbn` | Audiobook title |
 | `--author <name>` | Without `--isbn` | Author of the book |
