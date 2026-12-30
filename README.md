@@ -17,8 +17,8 @@ Ripping your own audiobook CDs is a pain, because many physical audiobooks don't
 ## How it works
 
 1. [Organise](#folder-layout) your ripped discs into folders.
-2. [Extract](#1-extract-the-track-information) the disc and track information to a JSON file.
-3. [Add](#2-add-the-audiobook-to-musicbrainz) the audiobook to MusicBrainz using that file.
+2. [Run](#quick-start-with-docker) one command, which extracts the track information to a JSON file and builds a MusicBrainz page from it.
+3. [Submit](#submit-it) that page to MusicBrainz.
 
 You can run the tools [with Docker](#setup-with-docker-recommended) or [without it](#setup-without-docker). Every script comes in a Bash (`.sh`) and a PowerShell (`.ps1`) version, and both take the same arguments.
 
@@ -70,6 +70,33 @@ $env:folder = "C:\Audiobooks\Another Audiobook"
 Remove-Item Env:folder
 ```
 
+## Quick start with Docker
+
+After [setting up `.env`](#setup-with-docker-recommended), including the audiobook's `isbn`, or its `title` and `author`, run one command. The first time, and after updating the project, add `--build`:
+
+```bash
+bash run.sh --build
+```
+
+```powershell
+.\run.ps1 --build
+```
+
+After that, leave it off. Two files are written to the audiobook's folder: `audiobook.json` (or your `output_file`) and a `.musicbrainz.html` page to [submit](#submit-it). On Linux, the HTML file is owned by root.
+
+If the page can't be built, for example because the ISBN isn't on Open Library, the JSON file is still written. Add `title` and `author` to `.env` and run the command again.
+
+| Argument | Required | Description |
+| --- | --- | --- |
+| `--build` | No | Rebuild the image before running |
+| `-h`, `--help` | No | Show usage |
+
+To build only the page again, for example after changing the details in `.env`:
+
+```
+docker compose run --rm seed
+```
+
 ## Setup without Docker
 
 | Version | Requires |
@@ -81,28 +108,11 @@ FFmpeg is only needed to extract track information.
 
 If Windows blocks a PowerShell script, run it with `powershell -ExecutionPolicy Bypass -File` followed by the script and its arguments.
 
+The next two sections run each step yourself.
+
 ## 1. Extract the track information
 
-### With Docker
-
-The first time, and after updating the project, add `--build`:
-
-```bash
-bash run.sh --build
-```
-
-```powershell
-.\run.ps1 --build
-```
-
-After that, leave it off. The result is written to `audiobook.json` in the audiobook's folder.
-
-| Argument | Required | Description |
-| --- | --- | --- |
-| `--build` | No | Rebuild the image before running |
-| `-h`, `--help` | No | Show usage |
-
-### Without Docker
+This step on its own, without Docker:
 
 ```bash
 bash extract_file_info.sh --root-path "/path/to/My Audiobook" --output-path audiobook.json
@@ -125,20 +135,6 @@ bash extract_file_info.sh --root-path "/path/to/My Audiobook" --output-path audi
 Give it an ISBN, and it looks up the title, author and narrator on [Open Library](https://openlibrary.org/). Or give the title and author yourself. Anything you give overrides the lookup. Narrators are often missing from Open Library, so check the details it prints.
 
 You can also set `isbn`, `title`, `author` and `narrator` in [`.env`](#setup-with-docker-recommended), with or without Docker, and then run the script with no arguments. An argument wins over a shell variable, which wins over `.env`, which wins over the ISBN lookup. Update or clear these values when you change to another audiobook.
-
-### With Docker
-
-Build the image first (see above). The JSON file is found using your `.env` settings:
-
-```
-docker compose run --rm seed --isbn 9780000000000
-```
-
-If you pass `--json-path` here, use the path inside the container, where your audiobook's folder is `/data`.
-
-On Linux, the HTML file is owned by root.
-
-### Without Docker
 
 If `.env` sets `folder`, the scripts find the JSON file there, named by `output_file`, so you can leave out `--json-path`. Variables set in your shell override `.env`.
 
