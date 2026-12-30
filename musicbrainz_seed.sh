@@ -17,7 +17,9 @@ die_usage() {
     exit 2
 }
 
-json_path="" title="" author="" narrator="" language="eng" output_path="" isbn=""
+json_path="" language="eng" output_path=""
+# Keep any values from the environment (how the Docker service passes .env on).
+title="${title:-}" author="${author:-}" narrator="${narrator:-}" isbn="${isbn:-}"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in

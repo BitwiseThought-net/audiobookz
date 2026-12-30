@@ -207,3 +207,20 @@ use_env_file() {
     pwsh -NoProfile -File "$ROOT/musicbrainz_seed.ps1" --json-path "$JSON" --output-path "$BATS_TEST_TMPDIR/ps.html"
     diff <(cat "$OUT") <(sed '1s/^\xef\xbb\xbf//; s/\r$//' "$BATS_TEST_TMPDIR/ps.html")
 }
+
+# The Docker "seed" service passes .env settings as environment variables.
+@test "title, author and narrator are read from the environment" {
+    title="Env Title" author="Env Author" narrator="Env Reader" \
+        run bash "$ROOT/musicbrainz_seed.sh" --json-path "$JSON"
+    [ "$status" -eq 0 ]
+    has_field "name" "Env Title"
+    has_field "artist_credit.names.0.name" "Env Author"
+    has_field "artist_credit.names.1.name" "Env Reader"
+}
+
+@test "the ISBN is read from the environment" {
+    start_open_library
+    isbn=978-0-00-000000-2 run bash "$ROOT/musicbrainz_seed.sh" --json-path "$JSON"
+    [ "$status" -eq 0 ]
+    has_field "name" "Found: A Tale"
+}
