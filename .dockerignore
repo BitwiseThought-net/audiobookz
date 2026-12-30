@@ -2,3 +2,4 @@
 *
 !extract_file_info.sh
 !docker-entrypoint.sh
+!musicbrainz_seed.sh

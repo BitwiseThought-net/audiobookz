@@ -17,7 +17,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Run ShellCheck
-        run: shellcheck extract_file_info.sh docker-entrypoint.sh run.sh
+        run: shellcheck extract_file_info.sh musicbrainz_seed.sh docker-entrypoint.sh run.sh
 
   hadolint:
     name: Hadolint (Dockerfile)

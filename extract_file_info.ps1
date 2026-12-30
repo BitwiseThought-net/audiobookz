@@ -1,11 +1,33 @@
-[CmdletBinding(PositionalBinding = $false)]
-param(
-    [Parameter(Mandatory = $true)]
-    [string]$RootPath,
+# Arguments are parsed by hand so they match extract_file_info.sh exactly.
+function Show-Usage {
+    Write-Host "Usage: .\extract_file_info.ps1 --root-path <audiobook-directory> [--output-path <output.json>]"
+}
 
-    [Parameter(Mandatory = $false)]
-    [string]$OutputPath = ""
-)
+function Stop-Usage($Message) {
+    [Console]::Error.WriteLine($Message)
+    Show-Usage
+    exit 2
+}
+
+$options = @{
+    "--root-path" = ""
+    "--output-path" = ""
+}
+for ($i = 0; $i -lt $args.Count; $i++) {
+    $name = [string]$args[$i]
+    if ($name -ceq "-h" -or $name -ceq "--help") {
+        Show-Usage
+        exit 0
+    }
+    if ($options.Keys -cnotcontains $name) { Stop-Usage "Unknown argument: $name" }
+    $value = if ($i + 1 -lt $args.Count) { [string]$args[$i + 1] } else { "" }
+    if (-not $value -or $value.StartsWith("--")) { Stop-Usage "Missing value for $name" }
+    $options[$name] = $value
+    $i++
+}
+$RootPath = $options["--root-path"]
+$OutputPath = $options["--output-path"]
+if (-not $RootPath) { Stop-Usage "Missing required parameter: --root-path" }
 
 $ErrorActionPreference = "Stop"
 
@@ -49,7 +71,7 @@ function Get-DurationSeconds([string]$FilePath) {
 }
 
 if (-not (Test-Path -LiteralPath $RootPath -PathType Container)) {
-    throw "RootPath is not a directory: $RootPath"
+    throw "Root path is not a directory: $RootPath"
 }
 
 if (-not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
@@ -132,3 +154,6 @@ if ([string]::IsNullOrWhiteSpace($OutputPath)) {
     $json | Set-Content -LiteralPath $OutputPath -Encoding UTF8
     Write-Host "Wrote $OutputPath"
 }
+
+# A file ffprobe cannot read must not leave a failing exit code behind.
+exit 0

@@ -16,3 +16,12 @@ services:
     # The script only reads local files.
     network_mode: none
     restart: "no"
+
+  # MusicBrainz seeding. Separate because an ISBN lookup needs the network.
+  seed:
+    image: audiobookz:latest
+    pull_policy: never
+    profiles: [tools]
+    entrypoint: ["bash", "/app/musicbrainz_seed.sh"]
+    volumes:
+      - ${folder:?set folder in .env}:/data

@@ -1,6 +1,6 @@
 # Runs extract_file_info.ps1 and records which of its lines ran, for the coverage badge.
 # Appends "<line> <0|1>" rows to the file named by $env:PS_COVERAGE_OUT.
-# Without this, a parameter binding error would not fail the run.
+# Without this, an error in the script might not fail the run.
 $ErrorActionPreference = "Stop"
 
 $target = (Resolve-Path (Join-Path $PSScriptRoot ".." "extract_file_info.ps1")).Path
@@ -25,3 +25,4 @@ try {
         ForEach-Object { "$($_.Line) $([int]($_.HitCount -gt 0))" } |
         Add-Content -LiteralPath $env:PS_COVERAGE_OUT
 }
+exit $LASTEXITCODE
