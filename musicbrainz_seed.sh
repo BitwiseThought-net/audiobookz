@@ -8,6 +8,7 @@ usage() {
     echo "       [--narrator <name>] [--language <ISO 639-3>] [--output-path <file.html>]"
     echo "--json-path defaults to the file named by folder and output_file in .env."
     echo "--isbn looks up details on Open Library. --title, --author and --narrator override it."
+    echo "isbn, title, author and narrator can also be set in .env."
 }
 
 die_usage() {
@@ -60,6 +61,13 @@ setting() {
     printf '%s' "$value"
 }
 
+# Arguments win; otherwise these come from the environment or .env.
+for key in isbn title author narrator; do
+    if [[ -z "${!key}" ]]; then
+        printf -v "$key" '%s' "$(setting "$key")"
+    fi
+done
+
 if [[ -z "$json_path" ]]; then
     folder_setting="$(setting folder)"
     [[ -n "$folder_setting" ]] || die_usage "Pass --json-path, or set folder in .env"
@@ -76,8 +84,8 @@ if [[ -n "$isbn" ]]; then
     isbn="${isbn^^}"
     [[ "$isbn" =~ ^([0-9]{9}[0-9X]|[0-9]{13})$ ]] || die_usage "--isbn must be 10 or 13 characters"
 else
-    [[ -n "$title" ]] || die_usage "Missing required parameter: --title (or use --isbn)"
-    [[ -n "$author" ]] || die_usage "Missing required parameter: --author (or use --isbn)"
+    [[ -n "$title" ]] || die_usage "Missing required parameter: --title (or use --isbn, or set it in .env)"
+    [[ -n "$author" ]] || die_usage "Missing required parameter: --author (or use --isbn, or set it in .env)"
 fi
 [[ -f "$json_path" ]] || { echo "JSON file not found: $json_path" >&2; exit 1; }
 command -v jq >/dev/null 2>&1 || { echo "jq was not found in PATH. Install jq." >&2; exit 1; }

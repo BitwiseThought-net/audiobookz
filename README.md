@@ -54,6 +54,8 @@ cp .env.example .env
 | --- | --- | --- |
 | `folder` | Yes | Absolute path to the audiobook's folder. Results are written back here |
 | `output_file` | No | Name of the JSON file (default `audiobook.json`), replacing any file of that name |
+| `isbn` | No | ISBN to look up when [adding to MusicBrainz](#2-add-the-audiobook-to-musicbrainz) |
+| `title` / `author` / `narrator` | No | Details for MusicBrainz; these override the ISBN lookup |
 | `PUID` / `PGID` | No | Your user and group IDs (`id -u`, `id -g`), so the JSON file is owned by you instead of root |
 
 To use a different folder for one run, set `folder` in your shell, which overrides `.env`:
@@ -122,6 +124,8 @@ bash extract_file_info.sh --root-path "/path/to/My Audiobook" --output-path audi
 
 Give it an ISBN, and it looks up the title, author and narrator on [Open Library](https://openlibrary.org/). Or give the title and author yourself. Anything you give overrides the lookup. Narrators are often missing from Open Library, so check the details it prints.
 
+You can also set `isbn`, `title`, `author` and `narrator` in [`.env`](#setup-with-docker-recommended), with or without Docker, and then run the script with no arguments. An argument wins over a shell variable, which wins over `.env`, which wins over the ISBN lookup. Update or clear these values when you change to another audiobook.
+
 ### With Docker
 
 Build the image first (see above). The JSON file is found using your `.env` settings:
@@ -154,8 +158,8 @@ bash musicbrainz_seed.sh --json-path audiobook.json --title "Book Title" --autho
 | --- | --- | --- |
 | `--json-path <file>` | Without `.env` | The JSON file from step 1; overrides `.env` |
 | `--isbn <isbn>` | No | ISBN-10 or ISBN-13 to look up |
-| `--title <title>` | Without `--isbn` | Audiobook title |
-| `--author <name>` | Without `--isbn` | Author of the book |
+| `--title <title>` | Without an ISBN | Audiobook title |
+| `--author <name>` | Without an ISBN | Author of the book |
 | `--narrator <name>` | No | Who reads it; left out if not given or found |
 | `--language <code>` | No | ISO 639-3 code (default `eng`) |
 | `--output-path <file>` | No | HTML file to write (default: next to the JSON, ending `.musicbrainz.html`) |

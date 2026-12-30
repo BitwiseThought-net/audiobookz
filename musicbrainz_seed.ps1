@@ -6,6 +6,7 @@ function Show-Usage {
     Write-Host "       [--narrator <name>] [--language <ISO 639-3>] [--output-path <file.html>]"
     Write-Host "--json-path defaults to the file named by folder and output_file in .env."
     Write-Host "--isbn looks up details on Open Library. --title, --author and --narrator override it."
+    Write-Host "isbn, title, author and narrator can also be set in .env."
 }
 
 function Stop-Usage($Message) {
@@ -61,6 +62,12 @@ function Get-Setting($Name) {
     return $value
 }
 
+# Arguments win; otherwise these come from the environment or .env.
+if (-not $Isbn) { $Isbn = Get-Setting "isbn" }
+if (-not $Title) { $Title = Get-Setting "title" }
+if (-not $Author) { $Author = Get-Setting "author" }
+if (-not $Narrator) { $Narrator = Get-Setting "narrator" }
+
 if (-not $JsonPath) {
     $folder = Get-Setting "folder"
     if (-not $folder) { Stop-Usage "Pass --json-path, or set folder in .env" }
@@ -90,8 +97,8 @@ if ($Isbn) {
     $Isbn = ($Isbn -replace '[- ]', '').ToUpperInvariant()
     if ($Isbn -notmatch '^([0-9]{9}[0-9X]|[0-9]{13})$') { Stop-Usage "--isbn must be 10 or 13 characters" }
 } else {
-    if (-not $Title) { Stop-Usage "Missing required parameter: --title (or use --isbn)" }
-    if (-not $Author) { Stop-Usage "Missing required parameter: --author (or use --isbn)" }
+    if (-not $Title) { Stop-Usage "Missing required parameter: --title (or use --isbn, or set it in .env)" }
+    if (-not $Author) { Stop-Usage "Missing required parameter: --author (or use --isbn, or set it in .env)" }
 }
 
 # Overridable so the tests can run without the network.
