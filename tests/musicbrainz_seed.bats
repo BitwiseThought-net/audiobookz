@@ -2,7 +2,11 @@
 # Requires: bats, jq, curl and python3. The PowerShell tests also need pwsh, and are skipped without it.
 
 setup() {
-    ROOT="$BATS_TEST_DIRNAME/.."
+    # Run copies of the scripts, so a developer's own .env is never read.
+    ROOT="$BATS_TEST_TMPDIR/scripts"
+    mkdir -p "$ROOT"
+    cp "$BATS_TEST_DIRNAME"/../*.{sh,ps1} "$ROOT"
+    unset folder output_file isbn title author narrator
     JSON="$BATS_TEST_TMPDIR/book.json"
     cat > "$JSON" <<'JSON'
 {"schema_version": 1, "discs": [
@@ -174,4 +178,32 @@ use_env_file() {
     use_env_file
     pwsh -NoProfile -File "$PROJECT/musicbrainz_seed.ps1" --title T --author A
     [ -f "$FROM_ENV" ]
+}
+
+@test ".env supplies the title, author and narrator, and arguments override it" {
+    printf 'title="From Env #1"\nauthor=Patrick O'"'"'Env\nnarrator=Env Reader # comment\n' > "$ROOT/.env"
+    run bash "$ROOT/musicbrainz_seed.sh" --json-path "$JSON"
+    [ "$status" -eq 0 ]
+    has_field "name" "From Env #1"
+    has_field "artist_credit.names.0.name" "Patrick O&apos;Env"
+    has_field "artist_credit.names.1.name" "Env Reader"
+    run bash "$ROOT/musicbrainz_seed.sh" --json-path "$JSON" --title Mine
+    has_field "name" "Mine"
+}
+
+@test ".env supplies the ISBN, and its values override the lookup" {
+    start_open_library
+    printf 'isbn=978-0-00-000000-2\ntitle=From Env\n' > "$ROOT/.env"
+    run bash "$ROOT/musicbrainz_seed.sh" --json-path "$JSON"
+    [ "$status" -eq 0 ]
+    has_field "name" "From Env"
+    has_field "artist_credit.names.0.name" "Zoë One"
+}
+
+@test "the PowerShell script reads the details from .env the same way" {
+    command -v pwsh >/dev/null || skip "pwsh is not installed"
+    printf 'title="From Env #1"\nauthor=Writer\nnarrator=Env Reader # comment\n' > "$ROOT/.env"
+    run bash "$ROOT/musicbrainz_seed.sh" --json-path "$JSON"
+    pwsh -NoProfile -File "$ROOT/musicbrainz_seed.ps1" --json-path "$JSON" --output-path "$BATS_TEST_TMPDIR/ps.html"
+    diff <(cat "$OUT") <(sed '1s/^\xef\xbb\xbf//; s/\r$//' "$BATS_TEST_TMPDIR/ps.html")
 }

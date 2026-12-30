@@ -27,5 +27,9 @@ services:
       # Inside the container the audiobook's folder is /data
       folder: /data
       output_file: ${output_file:-audiobook.json}
+      isbn: ${isbn:-}
+      title: ${title:-}
+      author: ${author:-}
+      narrator: ${narrator:-}
     volumes:
       - ${folder:?set folder in .env}:/data
