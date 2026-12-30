@@ -14,7 +14,13 @@
 
 Ripping your own audiobook CDs is a pain, because many physical audiobooks don't have MusicBrainz or CDDB entries, so tools like MusicBrainz or fre:ac can't identify them. This tool aims to help with submitting that data, or at least as much of it as it can.
 
-The `extract_file_info` scripts read a folder of ripped discs and produce JSON listing each disc's tracks and their durations.
+## How it works
+
+1. [Organise](#folder-layout) your ripped discs into folders.
+2. [Extract](#1-extract-the-track-information) the disc and track information to a JSON file.
+3. [Add](#2-add-the-audiobook-to-musicbrainz) the audiobook to MusicBrainz using that file.
+
+You can run the tools [with Docker](#setup-with-docker-recommended) or [without it](#setup-without-docker). Every script comes in a Bash (`.sh`) and a PowerShell (`.ps1`) version, and both take the same arguments.
 
 ## Folder layout
 
@@ -30,86 +36,136 @@ My Audiobook/
     └── 02.flac
 ```
 
-- Disc folders are named `disc`, `disk`, `d` or `cd` followed by a number, optionally separated by spaces, `.`, `_` or `-` (`disc 1`, `disk_2`, `d3`, `cd-04`). Other folders are ignored.
-- Names are not case-sensitive.
+- Disc folders are named `disc`, `disk`, `d` or `cd` followed by a number, optionally separated by spaces, `.`, `_` or `-` (`disc 1`, `Disk_2`, `d3`, `CD-04`). Other folders are ignored.
 - Every file in a disc folder counts as a track, so remove cover art, logs and cue sheets first.
 - Tracks are numbered in filename order, so zero-pad the numbers (`01`, `02`, … `10`).
 
-## Docker (recommended)
+## Setup with Docker (recommended)
 
-Docker is the only thing you need to install: FFmpeg and jq are inside the container.
-
-### Requirements
-
-- Docker with the Compose plugin (`docker compose version` should work)
-- Bash (for `run.sh`) or PowerShell (for `run.ps1`)
-
-### Setup
+You only need Docker with the Compose plugin (`docker compose version` should work). Everything else is inside the container.
 
 Copy `.env.example` to `.env`, then edit `.env`:
 
-```bash
+```
 cp .env.example .env
 ```
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `folder` | Yes | Absolute path to the audiobook's folder. The JSON is written back here |
+| `folder` | Yes | Absolute path to the audiobook's folder. Results are written back here |
 | `output_file` | No | Name of the JSON file (default `audiobook.json`), replacing any file of that name |
 | `PUID` / `PGID` | No | Your user and group IDs (`id -u`, `id -g`), so the JSON file is owned by you instead of root |
 
-### Running
+To use a different folder for one run, set `folder` in your shell, which overrides `.env`:
 
-The first time, and after updating the project, build the image and run it:
+```bash
+folder="/path/to/another audiobook" bash run.sh
+```
+
+```powershell
+$env:folder = "C:\Audiobooks\Another Audiobook"
+.\run.ps1
+Remove-Item Env:folder
+```
+
+## Setup without Docker
+
+| Version | Requires |
+| --- | --- |
+| Bash | Bash 4 or later (the one that ships with macOS is too old), [FFmpeg](https://ffmpeg.org/) (for `ffprobe`), [jq](https://jqlang.org/), and curl for ISBN lookups |
+| PowerShell | PowerShell 7 (`pwsh`) and FFmpeg |
+
+FFmpeg is only needed to extract track information.
+
+If Windows blocks a PowerShell script, run it with `powershell -ExecutionPolicy Bypass -File` followed by the script and its arguments.
+
+## 1. Extract the track information
+
+### With Docker
+
+The first time, and after updating the project, add `--build`:
 
 ```bash
 bash run.sh --build
 ```
 
-After that:
-
-```bash
-bash run.sh
+```powershell
+.\run.ps1 --build
 ```
 
-In PowerShell, use `.\run.ps1 -Build` the first time and `.\run.ps1` after that. If Windows blocks the script, run it with `powershell -ExecutionPolicy Bypass -File .\run.ps1`.
+After that, leave it off. The result is written to `audiobook.json` in the audiobook's folder.
 
-To use a different folder for one run in Bash: `folder="/path/to/another audiobook" bash run.sh`. In PowerShell, set `$env:folder` before running; it overrides `.env` until you close the window or remove it with `Remove-Item Env:folder`.
+| Argument | Required | Description |
+| --- | --- | --- |
+| `--build` | No | Rebuild the image before running |
+| `-h`, `--help` | No | Show usage |
 
-In the JSON, `root_directory` is `/data`.
-
-The sections below run the scripts directly, without Docker.
-
-## Bash (Linux and macOS)
-
-Requires Bash 4 or later, [FFmpeg](https://ffmpeg.org/) (for `ffprobe`) and [jq](https://jqlang.org/). The Bash that ships with macOS is too old.
+### Without Docker
 
 ```bash
-bash extract_file_info.sh --root-path "/path/to/My Audiobook"
 bash extract_file_info.sh --root-path "/path/to/My Audiobook" --output-path audiobook.json
 ```
 
-| Parameter | Required | Description |
+```powershell
+.\extract_file_info.ps1 --root-path "C:\Audiobooks\My Audiobook" --output-path audiobook.json
+```
+
+| Argument | Required | Description |
 | --- | --- | --- |
 | `--root-path <dir>` | Yes | The audiobook's folder |
 | `--output-path <file>` | No | Write the JSON to this file instead of the screen |
 | `-h`, `--help` | No | Show usage |
 
-## PowerShell
+## 2. Add the audiobook to MusicBrainz
 
-Requires PowerShell 7 (`pwsh`) and FFmpeg (for `ffprobe`).
+`musicbrainz_seed` turns the JSON into an HTML page that pre-fills the MusicBrainz "Add release" form. MusicBrainz Picard can't import the JSON itself.
 
-```powershell
-.\extract_file_info.ps1 -RootPath "C:\Audiobooks\My Audiobook"
-.\extract_file_info.ps1 -RootPath "C:\Audiobooks\My Audiobook" -OutputPath audiobook.json
+Give it an ISBN, and it looks up the title, author and narrator on [Open Library](https://openlibrary.org/). Or give the title and author yourself. Anything you give overrides the lookup. Narrators are often missing from Open Library, so check the details it prints.
+
+### With Docker
+
+Build the image first (see above). The paths are inside the container, where your audiobook's folder is `/data`:
+
+```
+docker compose run --rm seed --json-path /data/audiobook.json --isbn 9780000000000
 ```
 
-| Parameter | Required | Description |
-| --- | --- | --- |
-| `-RootPath <dir>` | Yes | The audiobook's folder |
-| `-OutputPath <file>` | No | Write the JSON to this file instead of the screen |
+On Linux, the HTML file is owned by root.
 
-## Output
+### Without Docker
+
+```bash
+bash musicbrainz_seed.sh --json-path audiobook.json --isbn 9780000000000
+bash musicbrainz_seed.sh --json-path audiobook.json --title "Book Title" --author "Author Name" --narrator "Narrator Name"
+```
+
+```powershell
+.\musicbrainz_seed.ps1 --json-path audiobook.json --isbn 9780000000000
+.\musicbrainz_seed.ps1 --json-path audiobook.json --title "Book Title" --author "Author Name" --narrator "Narrator Name"
+```
+
+| Argument | Required | Description |
+| --- | --- | --- |
+| `--json-path <file>` | Yes | The JSON file from step 1 |
+| `--isbn <isbn>` | No | ISBN-10 or ISBN-13 to look up |
+| `--title <title>` | Without `--isbn` | Audiobook title |
+| `--author <name>` | Without `--isbn` | Author of the book |
+| `--narrator <name>` | No | Who reads it; left out if not given or found |
+| `--language <code>` | No | ISO 639-3 code (default `eng`) |
+| `--output-path <file>` | No | HTML file to write (default: next to the JSON, ending `.musicbrainz.html`) |
+| `-h`, `--help` | No | Show usage |
+
+### Submit it
+
+1. Search [MusicBrainz](https://musicbrainz.org/) first, in case this edition is already there.
+2. Open the HTML file in a browser, click the button and log in if asked.
+3. Check everything, and pick the existing author and narrator on MusicBrainz where they exist. Add the date, label and barcode from the packaging, then submit.
+
+Tracks are named `Part 1`, `Part 2` and so on, as the [audiobook style guide](https://musicbrainz.org/doc/Style/Specific_types_of_releases/Audiobook) asks for releases not split by chapter. If yours is split by chapter, rename them in the editor.
+
+After submitting, drag the audio files into [MusicBrainz Picard](https://picard.musicbrainz.org/) and match them to the new release to tag them.
+
+## JSON format
 
 ```json
 {
@@ -137,13 +193,15 @@ Requires PowerShell 7 (`pwsh`) and FFmpeg (for `ffprobe`).
 }
 ```
 
-Durations are in seconds. A file whose duration can't be read has `"duration_sec": null`.
+Durations are in seconds. A file whose duration can't be read has `"duration_sec": null`. With Docker, `root_directory` is `/data`.
 
 ## Tests
 
 ```bash
-bats tests/extract_file_info.bats                        # needs bats, ffmpeg and jq
+bats tests/                                              # needs bats, ffmpeg, jq, curl and python3
 pwsh -NoProfile -File tests/extract_file_info.tests.ps1  # needs ffmpeg
 ```
 
-CI also runs ShellCheck, Hadolint and `docker compose config` validation (the **Lint** workflow), and builds the image and runs it on a sample audiobook (the **Docker Build** workflow). Dependabot proposes weekly updates for the GitHub Actions and the Docker base image.
+The Bats tests that cover the PowerShell scripts are skipped if `pwsh` isn't installed.
+
+CI runs these tests, ShellCheck, Hadolint and `docker compose config` validation (the **Lint** workflow), and builds the image and runs it on a sample audiobook (the **Docker Build** workflow). Dependabot proposes weekly updates for the GitHub Actions and the Docker base image.

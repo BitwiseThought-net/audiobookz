@@ -42,10 +42,10 @@ function Test($Name, [scriptblock]$Body) {
 }
 
 try {
-    Test "-RootPath prints JSON to stdout" {
+    Test "--root-path prints JSON to stdout" {
         param($book)
         New-Track $book "Disc 1" "01.wav" 2
-        $r = Invoke-Script -RootPath $book
+        $r = Invoke-Script --root-path $book
         Assert ($r.Code -eq 0) $r.Text
         $json = $r.Text | ConvertFrom-Json
         Assert ($json.schema_version -eq 1) "wrong schema_version"
@@ -54,11 +54,11 @@ try {
         Assert ($json.discs[0].tracks[0].duration_sec -eq 2) "wrong duration"
     }
 
-    Test "-OutputPath writes a file, with parameters in either order" {
+    Test "--output-path writes a file, with parameters in either order" {
         param($book)
         New-Track $book "disc 1" "01.wav"
         $out = Join-Path $book "out.json"
-        $r = Invoke-Script -OutputPath $out -RootPath $book
+        $r = Invoke-Script --output-path $out --root-path $book
         Assert ($r.Code -eq 0) $r.Text
         $json = Get-Content -Raw $out | ConvertFrom-Json
         Assert (@($json.discs).Count -eq 1) "expected one disc"
@@ -71,7 +71,7 @@ try {
         New-Track $book "cd 2" "a.wav"
         New-Track $book "disk_1" "01.wav"
         New-Item -ItemType Directory (Join-Path $book "extras") | Out-Null
-        $r = Invoke-Script -RootPath $book
+        $r = Invoke-Script --root-path $book
         Assert ($r.Code -eq 0) $r.Text
         $json = $r.Text | ConvertFrom-Json
         Assert (($json.discs.disc_number -join ",") -eq "1,2,10") "wrong disc order"
@@ -84,7 +84,7 @@ try {
         $dir = Join-Path $book "disc 1"
         New-Item -ItemType Directory $dir | Out-Null
         [IO.File]::WriteAllBytes((Join-Path $dir "junk.bin"), [byte[]]::new(64))
-        $r = Invoke-Script -RootPath $book
+        $r = Invoke-Script --root-path $book
         Assert ($r.Code -eq 0) $r.Text
         $json = $r.Text | ConvertFrom-Json
         Assert ($null -eq $json.discs[0].tracks[0].duration_sec) "expected null"
@@ -94,26 +94,38 @@ try {
         param($book)
         $r = Invoke-Script $book
         Assert ($r.Code -ne 0) "expected failure"
-        Assert ($r.Text -match "positional") $r.Text
+        Assert ($r.Text -match "Unknown argument") $r.Text
     }
 
-    Test "-RootPath is required" {
+    Test "--root-path is required" {
         param($book)
-        $r = Invoke-Script -OutputPath (Join-Path $book "out.json")
+        $r = Invoke-Script --output-path (Join-Path $book "out.json")
         Assert ($r.Code -ne 0) "expected failure"
-        Assert ($r.Text -match "RootPath") $r.Text
+        Assert ($r.Text -match "--root-path") $r.Text
+    }
+
+    Test "the old PowerShell-style names are rejected" {
+        param($book)
+        $r = Invoke-Script -RootPath $book
+        Assert ($r.Code -eq 2) $r.Text
+    }
+
+    Test "--help prints usage" {
+        $r = Invoke-Script --help
+        Assert ($r.Code -eq 0) $r.Text
+        Assert ($r.Text -match "Usage:") $r.Text
     }
 
     Test "a root path that does not exist fails" {
         param($book)
-        $r = Invoke-Script -RootPath (Join-Path $book "missing")
+        $r = Invoke-Script --root-path (Join-Path $book "missing")
         Assert ($r.Code -ne 0) "expected failure"
         Assert ($r.Text -match "not a") $r.Text
     }
 
     Test "a root with no disc folders fails" {
         param($book)
-        $r = Invoke-Script -RootPath $book
+        $r = Invoke-Script --root-path $book
         Assert ($r.Code -ne 0) "expected failure"
         Assert ($r.Text -match "No disc") $r.Text
     }
