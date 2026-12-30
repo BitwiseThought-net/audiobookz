@@ -1,3 +1,4 @@
+# Extracts the track information, then builds the MusicBrainz page, using .env.
 # Arguments match run.sh.
 $usage = "Usage: .\run.ps1 [--build]"
 $build = $false
@@ -20,4 +21,11 @@ if ($build) {
 }
 
 docker compose run --rm audiobookz
-exit $LASTEXITCODE
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+docker compose run --rm seed
+if ($LASTEXITCODE -ne 0) {
+    [Console]::Error.WriteLine("The JSON file was written, but the MusicBrainz page was not. Fix the problem above and run this again.")
+    exit $LASTEXITCODE
+}
+Write-Host "Done. Open the .musicbrainz.html file in your audiobook's folder."

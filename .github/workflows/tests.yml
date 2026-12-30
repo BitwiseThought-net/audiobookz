@@ -39,7 +39,7 @@ jobs:
         run: |
           mkdir results
           "$RUNNER_TEMP/kcov/build/src/kcov" --include-path="$PWD/extract_file_info.sh" "$RUNNER_TEMP/coverage" \
-            bats --report-formatter junit --output results tests/extract_file_info.bats tests/musicbrainz_seed.bats
+            bats --report-formatter junit --output results tests/extract_file_info.bats tests/musicbrainz_seed.bats tests/run.bats
           mv results/report.xml results/bash-junit.xml
           cp "$RUNNER_TEMP"/coverage/bats.*/cobertura.xml results/bash-coverage.xml
 
