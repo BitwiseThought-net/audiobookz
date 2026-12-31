@@ -15,17 +15,23 @@
 Organizing your own audiobook CDs is a pain, because many physical audiobooks don't have MusicBrainz or CDDB entries, so tools like MusicBrainz or fre:ac can't identify them.
 
 I mean... you COULD use MusicBrainz site and manually enter all the data, like a data-entry BEAST... but who wants to manually enter 10+ fields of each of the dozens of tracks on each of the dozens of CDs, which make up EACH audiobook?
+
 Let's do the math... 10-ish fields * 29-ish tracks * 13-or-so discs, + album info... 
+
 That's 3770 (give or take a thousand-sih) fields to input! NOPE NOPE NOPE! That's a HARRRD pass.
 It's no wonder so many audiobooks go un-listed!
 
 This tool aims to help with all that organizing, by streamlining the collection, organization, and submission of that missing data... 
+
 ...or at least as much of it as it can.
 
 You already rip your physical CDs for your own digital storage and consumption, right?
+
 Well after all that ripping, did Picard fail at recognizing your rip? Tired of banging your head on your desk, or explaining the red face-palm mark on your forehead?
+
 This tools read your ripped discs and takes either the ISBN, or the title, author, & narrator, to build a page that pre-fills the MusicBrainz "Add release" form, allowing you to rescan and match your tracks for submission of the AcoustIDs from your ripped files!
-Collect your cape, you're now a hero for anyone who needs that data (which could also include future-you!).
+
+Collect your cape, you're now a hero for anyone who needs that data (which could also include future-you!). 🦸
 
 ## Quick start
 
