@@ -50,6 +50,7 @@ My Audiobook/
 - Zero-pad the track numbers (`01`, `02`, … `10`), because tracks are ordered by filename.
 
 ### 2. Search [MusicBrainz](https://musicbrainz.org/) first, in case your edition is already there.
+We love our musicbrainz.org moderators and curiators... let's not add unnecessary duplicates! That would be embarrassing. Building internet-cred through digital integrity, FTW!
 
 ### 3. Fill in `.env`
 
@@ -87,7 +88,7 @@ After that, leave off `--build`. If Windows blocks the script, use `powershell -
 
 ### 5. Submit to MusicBrainz
 
-1. Search [MusicBrainz](https://musicbrainz.org/) AGAIN, to double-check in case your edition is already there. (We love our musicbrainz.org moderators and curiators... let's not add unnecessary duplicates!)
+1. Search [MusicBrainz](https://musicbrainz.org/) AGAIN, to double-check in case your edition is already there.
 2. Open the `.musicbrainz.html` file in your audiobook's folder, click the button and log in if asked.
 3. Check the details, pick the existing author and narrator where they exist, add the date, label and barcode from the packaging, then submit.
 
