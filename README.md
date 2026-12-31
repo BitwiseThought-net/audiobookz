@@ -89,12 +89,12 @@ After that, leave off `--build`. If Windows blocks the script, use `powershell -
 ### 5. Submit to MusicBrainz
 
 1. Search [MusicBrainz](https://musicbrainz.org/search) AGAIN, to double-check in case your edition is already there.
-2. Open the `.musicbrainz.html` file in your audiobook's folder, click the button and log in if asked.
+2. Open the `.musicbrainz.html` file in your audiobook's folder, click the button and log in if asked. (You'll need a free account. Go ahead and treat yourself to one. You deserve it!)
 3. Check the details, pick the existing author and narrator where they exist, add the date, label and barcode from the packaging, then submit.
 
 Tracks are named `Part 1`, `Part 2` and so on, following the [audiobook style guide](https://musicbrainz.org/doc/Style/Specific_types_of_releases/Audiobook). If your discs are split by chapter, rename them in the editor.
 
-To tag your files afterwards, drag them into [MusicBrainz Picard](https://picard.musicbrainz.org/) and match them to the new release.
+To tag your files afterwards, drag them into [MusicBrainz Picard](https://picard.musicbrainz.org/) and match them to the new release. (To submit the AcoustIDs, you'll need that MusicBrainz account you used earlier, to connect Picard to it via Picard's "Options" > "Options" > "General" > "MusicBrains Account" ... Make It So!)
 
 ## Troubleshooting
 
