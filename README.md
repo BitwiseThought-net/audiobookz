@@ -62,9 +62,9 @@ Then edit `.env`:
 ```
 folder=/path/to/My Audiobook
 isbn=9780000000000
-title=Book Title
-author=Author Name
-narrator=Narrator Name
+title="Book Title"
+author="Author Name"
+narrator="Narrator Name"
 ```
 
 `folder` is required. Give an `isbn`, or a `title` and `author`. Remove the `#` from each line you use.
