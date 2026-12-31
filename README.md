@@ -94,7 +94,8 @@ After that, leave off `--build`. If Windows blocks the script, use `powershell -
 
 Tracks are named `Part 1`, `Part 2` and so on, following the [audiobook style guide](https://musicbrainz.org/doc/Style/Specific_types_of_releases/Audiobook). If your discs are split by chapter, rename them in the editor.
 
-To tag your files afterwards, drag them into [MusicBrainz Picard](https://picard.musicbrainz.org/) and match them to the new release. (To submit the AcoustIDs, you'll need that MusicBrainz account you used earlier, to connect Picard to it via Picard's "Options" > "Options" > "General" > "MusicBrains Account" ... Make It So!)
+To tag your files afterwards, drag them into [MusicBrainz Picard](https://picard.musicbrainz.org/) and match them to the new release.
+To submit the AcoustIDs, you'll need that MusicBrainz account you used earlier, to connect Picard to it via Picard's "Options" > "Options" > "General" > "MusicBrains Account" ... Make It So!
 
 ## Troubleshooting
 
