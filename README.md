@@ -31,25 +31,27 @@ Collect your cape, you're now a hero for anyone who needs that data (which could
 
 You need [Docker](https://docs.docker.com/get-started/get-docker/) with Docker Compose. Everything else is inside the container.
 
-### 1. Organise your files
+### 1. Organise your files (you probably already did this)
 
 Put each disc in its own folder under the audiobook's folder:
 
 ```
 My Audiobook/
 ├── disc 1/
-│   ├── 01.flac
-│   └── 02.flac
+│   ├── 01.mp3
+│   └── 02.mp3
 └── disc 2/
-    ├── 01.flac
-    └── 02.flac
+    ├── 01.mp3
+    └── 02.mp3
 ```
 
 - Name the disc folders `disc`, `disk`, `d` or `cd` plus a number, such as `disc 1` or `CD-02`.
 - Keep only audio files in them, because every file counts as a track.
 - Zero-pad the track numbers (`01`, `02`, … `10`), because tracks are ordered by filename.
 
-### 2. Fill in `.env`
+### 2. Search [MusicBrainz](https://musicbrainz.org/) first, in case your edition is already there.
+
+### 3. Fill in `.env`
 
 In the project folder, copy the example file:
 
@@ -69,7 +71,7 @@ narrator="Narrator Name"
 
 `folder` is required. Give an `isbn`, or a `title` and `author`. Remove the `#` from each line you use.
 
-### 3. Run it
+### 4. Run it
 
 The first time, and after updating the project:
 
@@ -83,9 +85,9 @@ bash run.sh --build
 
 After that, leave off `--build`. If Windows blocks the script, use `powershell -ExecutionPolicy Bypass -File .\run.ps1 --build`.
 
-### 4. Submit to MusicBrainz
+### 5. Submit to MusicBrainz
 
-1. Search [MusicBrainz](https://musicbrainz.org/) first, in case your edition is already there.
+1. Search [MusicBrainz](https://musicbrainz.org/) AGAIN, to double-check in case your edition is already there. (We love our musicbrainz.org moderators and curiators... let's not add unnecessary duplicates!)
 2. Open the `.musicbrainz.html` file in your audiobook's folder, click the button and log in if asked.
 3. Check the details, pick the existing author and narrator where they exist, add the date, label and barcode from the packaging, then submit.
 
