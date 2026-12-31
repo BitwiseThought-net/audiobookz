@@ -70,10 +70,10 @@ try {
         New-Track $book "cd 2" "b.wav"
         New-Track $book "cd 2" "a.wav"
         New-Track $book "disk_1" "01.wav"
-        New-Item -ItemType Directory (Join-Path $book "extras") | Out-Null
-        $r = Invoke-Script --root-path $book
+        $out = Join-Path $book "out.json"
+        $r = Invoke-Script --root-path $book --output-path $out
         Assert ($r.Code -eq 0) $r.Text
-        $json = $r.Text | ConvertFrom-Json
+        $json = Get-Content -Raw $out | ConvertFrom-Json
         Assert (($json.discs.disc_number -join ",") -eq "1,2,10") "wrong disc order"
         Assert (($json.discs[1].tracks.filename -join ",") -eq "a.wav,b.wav") "wrong track order"
         Assert (($json.discs[1].tracks.track_number -join ",") -eq "1,2") "wrong track numbers"
@@ -114,6 +114,29 @@ try {
         $r = Invoke-Script --help
         Assert ($r.Code -eq 0) $r.Text
         Assert ($r.Text -match "Usage:") $r.Text
+    }
+
+    Test "loosely named disc folders are numbered and sorted" {
+        param($book)
+        $names = "1", "2", "03", "04", "5", "six", "Disc7", "D8", "d 09", "CD-10", "disk eleven", "Twenty-One",
+            "twelve", "13", "14", "15", "16", "17", "18", "19", "20"
+        foreach ($name in $names) {
+            New-Item -ItemType Directory (Join-Path $book $name) | Out-Null
+            New-Item -ItemType File (Join-Path $book $name "01.bin") | Out-Null
+        }
+        $out = Join-Path $book "out.json"
+        $r = Invoke-Script --root-path $book --output-path $out
+        Assert ($r.Code -eq 0) $r.Text
+        $numbers = (Get-Content -Raw $out | ConvertFrom-Json).discs.disc_number -join ","
+        Assert ($numbers -eq ((1..21) -join ",")) "wrong numbers: $numbers"
+    }
+
+    Test "two folders for the same disc are an error" {
+        param($book)
+        New-Item -ItemType Directory (Join-Path $book "1"), (Join-Path $book "disc one") | Out-Null
+        $r = Invoke-Script --root-path $book
+        Assert ($r.Code -ne 0) "expected failure"
+        Assert ($r.Text -match "both") $r.Text
     }
 
     Test "a root path that does not exist fails" {
