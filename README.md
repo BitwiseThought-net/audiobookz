@@ -14,7 +14,7 @@
 
 Organizing your own audiobook CDs is a pain, because many physical audiobooks don't have MusicBrainz or CDDB entries, so tools like MusicBrainz or fre:ac can't identify them.
 
-I mean... who wants to manually enter 10+ fields of each of the dozens of tracks on each of the dozens of CDs, which make up EACH audiobook?
+I mean... you COULD use MusicBrainz site and manually enter all the data, like a data-entry BEAST... but who wants to manually enter 10+ fields of each of the dozens of tracks on each of the dozens of CDs, which make up EACH audiobook?
 Let's do the math... 10-ish fields * 29-ish tracks * 13-or-so discs, + album info... 
 That's 3770 (give or take a thousand-sih) fields to input! NOPE NOPE NOPE! That's a HARRRD pass.
 It's no wonder so many audiobooks go un-listed!
