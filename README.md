@@ -52,7 +52,8 @@ My Audiobook/
     └── 02.mp3
 ```
 
-- Name the disc folders `disc`, `disk`, `d` or `cd` plus a number, such as `disc 1` or `CD-02`.
+- Name each disc folder with its number: `1`, `01`, `six`, `disc 7`, `D8`, `d 09` and `CD-10` all work, and you can mix them.
+- Watch for warnings about ignored folders or missing disc numbers. Two folders with the same number stop the run.
 - Keep only audio files in them, because every file counts as a track.
 - Zero-pad the track numbers (`01`, `02`, … `10`), because tracks are ordered by filename.
 
@@ -112,7 +113,7 @@ To submit the AcoustIDs, you'll need that MusicBrainz account you used earlier, 
 | "No title found" or "No author found" | Your ISBN isn't on [Open Library](https://openlibrary.org/), or its record is incomplete. Set `title` and `author` in `.env` |
 | Narrator is missing | Set `narrator` in `.env`; Open Library often doesn't list one |
 | Wrong book's details | Update or clear `isbn`, `title`, `author` and `narrator` in `.env` |
-| "No disc directories were found" | Check the [folder names](#1-organise-your-files) and the `folder` setting |
+| "No disc directories were found" | Check the [folder names](#1-organise-your-files-you-probably-already-did-this) and the `folder` setting |
 | `musicbrainz_seed.sh: No such file or directory` | Run again with `--build` |
 
 After changing only the book details, you can rebuild just the page with `docker compose run --rm seed`.
@@ -136,7 +137,7 @@ You need FFmpeg, plus either:
 - Bash 4 or later (not the one that ships with macOS), [jq](https://jqlang.org/) and curl
 - PowerShell 7 (`pwsh`)
 
-[Set up `.env`](#2-fill-in-env) first. Then extract the track information to that folder, using your `output_file` name if you set one, and build the page:
+[Set up `.env`](#3-fill-in-env) first. Then extract the track information to that folder, using your `output_file` name if you set one, and build the page:
 
 ```bash
 bash extract_file_info.sh --root-path "/path/to/My Audiobook" --output-path "/path/to/My Audiobook/audiobook.json"

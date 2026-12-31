@@ -57,21 +57,46 @@ fi
 
 ROOT_PATH="$(cd "$ROOT_PATH" && pwd)"
 
+# Accepts 7, 07, "seven", "twenty-one", optionally after disc, disk, cd or d.
+# Prints the number, or fails if the name is not a disc folder.
 get_disc_number() {
-    local name="$1"
+    local name="${1,,}" i j
+    local ones=(one two three four five six seven eight nine ten eleven twelve
+        thirteen fourteen fifteen sixteen seventeen eighteen nineteen)
+    local tens=(twenty thirty forty fifty sixty seventy eighty ninety)
 
-    # Runs in a subshell, so this does not affect the rest of the script.
-    shopt -s nocasematch
+    name="${name#"${name%%[![:space:]]*}"}"
+    name="${name%"${name##*[![:space:]]}"}"
+    if [[ "$name" =~ ^(disc|disk|cd|d)[[:space:]_.-]*(.+)$ ]]; then
+        name="${BASH_REMATCH[2]}"
+    fi
 
-    if [[ "$name" =~ ^(disc|disk|d)[[:space:]_.-]*([0-9]+)$ ]]; then
-        echo "${BASH_REMATCH[2]}"
+    if [[ "$name" =~ ^[0-9]{1,3}$ ]]; then
+        # 10# stops a leading zero from meaning octal.
+        ((10#$name > 0)) || return 1
+        echo "$((10#$name))"
         return 0
     fi
 
-    if [[ "$name" =~ ^cd[[:space:]_.-]*([0-9]+)$ ]]; then
-        echo "${BASH_REMATCH[1]}"
-        return 0
-    fi
+    for i in "${!ones[@]}"; do
+        if [[ "$name" == "${ones[i]}" ]]; then
+            echo "$((i + 1))"
+            return 0
+        fi
+    done
+
+    for i in "${!tens[@]}"; do
+        if [[ "$name" == "${tens[i]}" ]]; then
+            echo "$(((i + 2) * 10))"
+            return 0
+        fi
+        for j in {0..8}; do
+            if [[ "$name" =~ ^${tens[i]}[[:space:]_.-]*${ones[j]}$ ]]; then
+                echo "$(((i + 2) * 10 + j + 1))"
+                return 0
+            fi
+        done
+    done
 
     return 1
 }
@@ -84,15 +109,33 @@ mapfile -t DISC_LINES < <(
             name="$(basename "$dir")"
             if number="$(get_disc_number "$name")"; then
                 printf '%s\t%s\t%s\n' "$number" "$name" "$dir"
+            elif [[ "$name" != .* ]]; then
+                echo "Warning: ignoring folder '$name': no disc number recognised." >&2
             fi
         done |
         sort -t $'\t' -k1,1n -k2,2
 )
 
 if [[ "${#DISC_LINES[@]}" -eq 0 ]]; then
-    echo "No disc directories were found. Expected names such as 'Disc 1', 'Disk 1', 'D1', etc." >&2
+    echo "No disc directories were found. Expected names such as '1', '02', 'three' or 'Disc 4'." >&2
     exit 1
 fi
+
+# Two folders for one disc would silently make an extra disc; a gap may mean one is missing.
+previous_number=0
+previous_name=""
+for line in "${DISC_LINES[@]}"; do
+    IFS=$'\t' read -r number name _ <<< "$line"
+    if ((number == previous_number)); then
+        echo "Folders '$previous_name' and '$name' are both disc $number. Rename or remove one." >&2
+        exit 1
+    fi
+    if ((number > previous_number + 1)); then
+        echo "Warning: no folder for disc $((previous_number + 1)) (before '$name')." >&2
+    fi
+    previous_number=$number
+    previous_name=$name
+done
 
 DISCS_JSON='[]'
 

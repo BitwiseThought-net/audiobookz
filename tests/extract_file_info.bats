@@ -39,12 +39,11 @@ make_track() {
     make_track "cd 2" "b.wav"
     make_track "cd 2" "a.wav"
     make_track "disk_1" "01.wav"
-    mkdir "$BOOK/extras"
-    run_script --root-path "$BOOK"
+    extract
     [ "$status" -eq 0 ]
     jq -e '[.discs[].disc_number] == [1, 2, 10]
         and [.discs[1].tracks[].filename] == ["a.wav", "b.wav"]
-        and [.discs[1].tracks[].track_number] == [1, 2]' <<< "$output"
+        and [.discs[1].tracks[].track_number] == [1, 2]' "$BATS_TEST_TMPDIR/out.json"
 }
 
 @test "a file that is not audio has a null duration" {
@@ -98,4 +97,40 @@ make_track() {
     run_script --root-path "$BOOK"
     [ "$status" -eq 1 ]
     [[ "$output" == *"No disc directories"* ]]
+}
+
+# Fills each named folder with a placeholder track.
+make_folders() {
+    for folder in "$@"; do
+        mkdir -p "$BOOK/$folder"
+        : > "$BOOK/$folder/01.bin"
+    done
+}
+
+# Runs with the JSON in a file, leaving warnings in $output.
+extract() {
+    run_script --root-path "$BOOK" --output-path "$BATS_TEST_TMPDIR/out.json"
+}
+
+@test "loosely named disc folders are numbered and sorted" {
+    make_folders 1 2 03 04 5 six Disc7 D8 "d 09" CD-10 "disk eleven" Twenty-One twelve 13 14 15 16 17 18 19 20
+    extract
+    [ "$status" -eq 0 ]
+    jq -e '[.discs[].disc_number] == [range(1; 22)]' "$BATS_TEST_TMPDIR/out.json"
+    [[ "$output" != *"Warning"* ]]
+}
+
+@test "unrecognised folders and missing discs are reported" {
+    make_folders 1 3 extras
+    extract
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"ignoring folder 'extras'"* ]]
+    [[ "$output" == *"no folder for disc 2"* ]]
+}
+
+@test "two folders for the same disc are an error" {
+    make_folders 1 "disc one"
+    extract
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"both disc 1"* ]]
 }

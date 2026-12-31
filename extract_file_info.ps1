@@ -31,15 +31,26 @@ if (-not $RootPath) { Stop-Usage "Missing required parameter: --root-path" }
 
 $ErrorActionPreference = "Stop"
 
+# Accepts 7, 07, "seven", "twenty-one", optionally after disc, disk, cd or d.
 function Get-DiscNumber([string]$Name) {
-    $patterns = @(
-        '^(?:disc|disk|d)[\s._-]*(\d+)$',
-        '^(?:cd)[\s._-]*(\d+)$'
-    )
+    $ones = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen" -split " "
+    $tens = "twenty thirty forty fifty sixty seventy eighty ninety" -split " "
 
-    foreach ($pattern in $patterns) {
-        if ($Name -match $pattern) {
-            return [int]$Matches[1]
+    $value = $Name.Trim().ToLowerInvariant()
+    if ($value -match '^(?:disc|disk|cd|d)[\s._-]*(.+)$') { $value = $Matches[1] }
+
+    if ($value -match '^[0-9]{1,3}$') {
+        if ([int]$value -gt 0) { return [int]$value }
+        return $null
+    }
+
+    $i = [array]::IndexOf($ones, $value)
+    if ($i -ge 0) { return $i + 1 }
+
+    for ($i = 0; $i -lt $tens.Count; $i++) {
+        if ($value -eq $tens[$i]) { return ($i + 2) * 10 }
+        for ($j = 0; $j -lt 9; $j++) {
+            if ($value -match "^$($tens[$i])[\s._-]*$($ones[$j])$") { return ($i + 2) * 10 + $j + 1 }
         }
     }
 
@@ -90,13 +101,29 @@ $discDirs = @(
                     Name   = $_.Name
                     Path   = $_.FullName
                 }
+            } else {
+                # Written to stderr so it cannot end up in the JSON.
+                [Console]::Error.WriteLine("Warning: ignoring folder '$($_.Name)': no disc number recognised.")
             }
         } |
         Sort-Object Number, Name
 )
 
 if ($discDirs.Count -eq 0) {
-    throw "No disc directories were found. Expected names such as 'Disc 1', 'Disk 1', 'D1', etc."
+    throw "No disc directories were found. Expected names such as '1', '02', 'three' or 'Disc 4'."
+}
+
+# Two folders for one disc would silently make an extra disc; a gap may mean one is missing.
+$previous = $null
+foreach ($disc in $discDirs) {
+    $last = if ($previous) { $previous.Number } else { 0 }
+    if ($disc.Number -eq $last) {
+        throw "Folders '$($previous.Name)' and '$($disc.Name)' are both disc $last. Rename or remove one."
+    }
+    if ($disc.Number -gt $last + 1) {
+        [Console]::Error.WriteLine("Warning: no folder for disc $($last + 1) (before '$($disc.Name)').")
+    }
+    $previous = $disc
 }
 
 $discs = @()
