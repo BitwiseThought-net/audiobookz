@@ -12,9 +12,16 @@
 [![Buy Me a Coffee](https://img.shields.io/badge/sponsor-Buy%20Me%20a%20Coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/bitwisethought)
 [![thanks.dev](https://img.shields.io/badge/sponsor-thanks.dev-black)](https://thanks.dev/u/gh/djdole)
 
-Ripping your own audiobook CDs is a pain, because many physical audiobooks don't have MusicBrainz or CDDB entries, so tools like MusicBrainz or fre:ac can't identify them. This tool aims to help with submitting that data, or at least as much of it as it can.
+Organizing your own audiobook CDs is a pain, because many physical audiobooks don't have MusicBrainz or CDDB entries, so tools like MusicBrainz or fre:ac can't identify them.
+And who wants to manually enter 10+ fields of each of the dozens of tracks on each of the dozens of CDs, which make up EACH audiobook?
 
-The tools read your ripped discs and build a page that pre-fills the MusicBrainz "Add release" form.
+This tool aims to help with organizing with tools like MusicBrainz Picard, by streamlining the collection, organization, and submission of that missing data, 
+...or at least as much of it as it can.
+
+You already rip your physical CDs for your own digital storage and consumption, right?
+Well Picard fail at recognizing your rip? 
+This tools read your ripped discs and takes either the ISBN, or the title, author, & narrator, to build a page that pre-fills the MusicBrainz "Add release" form, allowing you to rescan and match your tracks for submission of the AcoustIDs from your ripped files!
+Collect your cape, you're now a hero for anyone who needs that data (which could also include future-you!).
 
 ## Quick start
 
