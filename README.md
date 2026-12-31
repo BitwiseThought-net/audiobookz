@@ -60,7 +60,7 @@ cp .env.example .env
 Then edit `.env`:
 
 ```
-folder=/path/to/My Audiobook
+folder="/path/to/My Audiobook folder"
 isbn=9780000000000
 title="Book Title"
 author="Author Name"
